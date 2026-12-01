@@ -1,0 +1,324 @@
+openapi: "3.0.3"
+info:
+  title: FAFSA Edit Rule Processor
+  description: |
+    A validation service that applies configurable edit rules to FAFSA application data.
+    Accepts application data, evaluates all applicable rules, and returns detailed
+    validation results with field-level error paths.
+
+    All applicable rules are evaluated per request — errors are collected, not short-circuited.
+  version: "1.0.0"
+  contact:
+    name: Edit Rule Processor Team
+
+tags:
+  - name: Validation
+    description: Validate FAFSA application data against edit rules
+
+paths:
+  /api/v1/applications/validate:
+    post:
+      tags:
+        - Validation
+      summary: Validate a FAFSA application
+      description: |
+        Accepts a FAFSA application payload, applies all applicable edit rules,
+        and returns per-rule validation results. Invalid applications return `200 OK`
+        with a `valid: false` response — the caller decides whether to block or warn.
+
+        All applicable rules are evaluated regardless of earlier failures.
+        Conditional rules (e.g., spouse info, parent income) are skipped silently
+        when their preconditions are not met.
+      operationId: validateApplication
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ApplicationData"
+            example:
+              studentInfo:
+                firstName: "Jane"
+                lastName: "Smith"
+                ssn: "123-45-6789"
+                dateOfBirth: "2003-05-15"
+              dependencyStatus: "dependent"
+              maritalStatus: "single"
+              household:
+                numberInHousehold: 4
+                numberInCollege: 1
+              income:
+                studentIncome: 5000
+                parentIncome: 65000
+              stateOfResidence: "CA"
+        description: The FAFSA application data to validate.
+      responses:
+        "200":
+          description: Validation completed. Check the `valid` field for overall status.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ValidationResult"
+              examples:
+                valid:
+                  summary: All rules passed
+                  value:
+                    valid: true
+                    violations: []
+                invalid:
+                  summary: Multiple rule failures
+                  value:
+                    valid: false
+                    violations:
+                      - ruleCode: "E001"
+                        message: "Student must be at least 14 years old"
+                        fieldPath: "studentInfo.dateOfBirth"
+                      - ruleCode: "E002"
+                        message: "SSN format is invalid. Must be 9 digits (optionally separated by dashes)"
+                        fieldPath: "studentInfo.ssn"
+                      - ruleCode: "E004"
+                        message: "Income values cannot be negative"
+                        fieldPath: "income.studentIncome"
+
+        "400":
+          description: Invalid request payload (e.g., unparseable JSON, missing required top-level fields).
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+              example:
+                error: "Bad Request"
+                message: "Failed to parse request body: Unexpected end-of-input"
+        "500":
+          description: Internal server error (e.g., rule engine failure, unexpected exception).
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+              example:
+                error: "Internal Server Error"
+                message: "An unexpected error occurred while processing the application"
+
+components:
+  schemas:
+
+    # ── Request ──────────────────────────────────────────────────────
+
+    ApplicationData:
+      type: object
+      required:
+        - studentInfo
+        - dependencyStatus
+        - maritalStatus
+        - household
+        - income
+        - stateOfResidence
+      properties:
+        studentInfo:
+          $ref: "#/components/schemas/StudentInfo"
+        dependencyStatus:
+          $ref: "#/components/schemas/DependencyStatus"
+        maritalStatus:
+          $ref: "#/components/schemas/MaritalStatus"
+        spouseInfo:
+          $ref: "#/components/schemas/SpouseInfo"
+          description: |
+            Required when `maritalStatus` is `"married"`. Omitted or null when single.
+        household:
+          $ref: "#/components/schemas/Household"
+        income:
+          $ref: "#/components/schemas/Income"
+        stateOfResidence:
+          $ref: "#/components/schemas/StateCode"
+
+    StudentInfo:
+      type: object
+      required:
+        - firstName
+        - lastName
+        - ssn
+        - dateOfBirth
+      properties:
+        firstName:
+          type: string
+          description: Student's first name.
+          example: "Jane"
+          minLength: 1
+        lastName:
+          type: string
+          description: Student's last name.
+          example: "Smith"
+          minLength: 1
+        ssn:
+          type: string
+          description: |
+            Social Security Number. Must be 9 digits, optionally separated by dashes (e.g., `123-45-6789`).
+            Dashes are stripped before validation.
+          pattern: "^\\d{3}-?\\d{2}-?\\d{4}$"
+          example: "123-45-6789"
+        dateOfBirth:
+          type: string
+          format: date
+          description: |
+            Student's date of birth (YYYY-MM-DD). Age is calculated as of the request submission date.
+          example: "2003-05-15"
+
+    SpouseInfo:
+      type: object
+      required:
+        - firstName
+        - ssn
+      properties:
+        firstName:
+          type: string
+          description: Spouse's first name.
+          example: "Robert"
+          minLength: 1
+        ssn:
+          type: string
+          description: |
+            Spouse's SSN. Same format as student SSN (9 digits, optional dashes).
+          pattern: "^\\d{3}-?\\d{2}-?\\d{4}$"
+          example: "987-65-4321"
+
+    DependencyStatus:
+      type: string
+      enum:
+        - dependent
+        - independent
+      description: |
+        Whether the student is claimed as a dependent. Only `"single"` and `"married"` are used
+        in this exercise; real FAFSA also includes `"separated"`, `"divorced"`, and `"widowed"`.
+      example: "dependent"
+
+    MaritalStatus:
+      type: string
+      enum:
+        - single
+        - married
+      description: |
+        The student's marital status. Only `"single"` and `"married"` are recognized.
+        If `"married"`, `spouseInfo` must be provided.
+      example: "single"
+
+    Household:
+      type: object
+      required:
+        - numberInHousehold
+        - numberInCollege
+      properties:
+        numberInHousehold:
+          type: integer
+          minimum: 1
+          description: |
+            Total number of people in the household. Includes the student.
+          example: 4
+        numberInCollege:
+          type: integer
+          minimum: 0
+          description: |
+            Number of household members currently in college. Cannot exceed `numberInHousehold`.
+          example: 1
+
+    Income:
+      type: object
+      required:
+        - studentIncome
+      properties:
+        studentIncome:
+          type: number
+          format: double
+          description: |
+            Student's annual income. Cannot be negative.
+          example: 5000
+        parentIncome:
+          type: number
+          format: double
+          description: |
+            Parent's annual income. Required when `dependencyStatus` is `"dependent"`.
+            A value of `0` is valid and distinct from missing/null.
+          example: 65000
+
+    StateCode:
+      type: string
+      pattern: "^[A-Z]{2}$"
+      description: |
+        Two-letter US state abbreviation. Accepts the 50 states (AL–WY) plus DC.
+        Does not include territories (PR, GU, VI, AS, MP), military addresses (AA, AE, AP), or foreign codes.
+      example: "CA"
+
+    # ── Response ─────────────────────────────────────────────────────
+
+    ValidationResult:
+      type: object
+      required:
+        - valid
+        - violations
+      properties:
+        valid:
+          type: boolean
+          description: |
+            `true` when no violations exist. `false` when any violations are present.
+            All 7 rules are hard errors — there are no warnings or info-level violations.
+          example: false
+        violations:
+          type: array
+          items:
+            $ref: "#/components/schemas/Violation"
+          description: |
+            Per-rule validation results. Empty when all applicable rules pass.
+            All applicable rules are evaluated — violations are collected, not short-circuited.
+          example:
+            - ruleCode: "E001"
+              message: "Student must be at least 14 years old"
+              fieldPath: "studentInfo.dateOfBirth"
+
+    Violation:
+      type: object
+      required:
+        - ruleCode
+        - message
+      properties:
+        ruleCode:
+          type: string
+          description: |
+            Unique identifier for the edit rule that failed.
+            Format: `E` + 3-digit number.
+          pattern: "^E\\d{3}$"
+          enum:
+            - "E001"
+            - "E002"
+            - "E003"
+            - "E004"
+            - "E005"
+            - "E006"
+            - "E007"
+        message:
+          type: string
+          description: |
+            Human-readable description of the violation. SSN values are never echoed in messages.
+          example: "SSN format is invalid. Must be 9 digits (optionally separated by dashes)"
+        fieldPath:
+          type: string
+          description: |
+            JSON field path that triggered the violation (e.g., `studentInfo.ssn`).
+            Useful for UI highlighting. May be null if the violation is not field-specific
+            (e.g., a cross-field logic rule).
+          example: "studentInfo.ssn"
+
+    # ── Error ────────────────────────────────────────────────────────
+
+    ErrorResponse:
+      type: object
+      required:
+        - error
+        - message
+      properties:
+        error:
+          type: string
+          description: Short error code or title.
+          example: "Bad Request"
+        message:
+          type: string
+          description: Human-readable description of the error.
+          example: "Failed to parse request body: Unexpected end-of-input"
