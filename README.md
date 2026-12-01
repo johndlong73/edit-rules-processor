@@ -1,0 +1,102 @@
+# FAFSA Edit Rule Processor
+
+Stateless service that validates a FAFSA application against seven edit rules and returns every violation.
+
+`POST /api/v1/applications/validate`
+
+A body that parses returns `200` with `{ "valid", "violations" }`. `400` is only for JSON that cannot be read. `500` is an unexpected failure and does not echo the request.
+
+## Requirements
+
+- Java 25. The Gradle toolchain selects it.
+- No database and no Docker.
+
+## Test
+
+```bash
+./gradlew test
+./gradlew check
+```
+
+`check` runs the tests and the JaCoCo gate: 90% line coverage and 90% branch coverage.
+
+## Run
+
+```bash
+./gradlew bootRun
+```
+
+The service listens on port 8080.
+
+Valid application:
+
+```bash
+curl -s -X POST http://localhost:8080/api/v1/applications/validate \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "studentInfo": {
+      "firstName": "Jane",
+      "lastName": "Smith",
+      "ssn": "123-45-6789",
+      "dateOfBirth": "2003-05-15"
+    },
+    "dependencyStatus": "dependent",
+    "maritalStatus": "single",
+    "household": { "numberInHousehold": 4, "numberInCollege": 1 },
+    "income": { "studentIncome": 5000, "parentIncome": 65000 },
+    "stateOfResidence": "CA"
+  }'
+```
+
+Invalid application from the assignment. On a clock set to 2026-12-01 this returns E001 through E007:
+
+```bash
+curl -s -X POST http://localhost:8080/api/v1/applications/validate \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "studentInfo": {
+      "firstName": "John",
+      "lastName": "Doe",
+      "ssn": "invalid",
+      "dateOfBirth": "2015-01-01"
+    },
+    "dependencyStatus": "dependent",
+    "maritalStatus": "married",
+    "household": { "numberInHousehold": 2, "numberInCollege": 5 },
+    "income": { "studentIncome": -1000 },
+    "stateOfResidence": "XX"
+  }'
+```
+
+Age uses the UTC date of the request, so a date of birth in 2015 stops failing E001 once the student turns 14.
+
+## Operations
+
+| URL | Purpose |
+| --- | --- |
+| `GET /actuator/health` | Liveness |
+| `GET /actuator/prometheus` | Micrometer metrics |
+| `GET /v3/api-docs` | Generated OpenAPI document |
+| `GET /swagger-ui/index.html` | Swagger UI |
+
+Rules come from the Java provider (`rules.source=java`). Each rule evaluation is a child span. Spans are written to the log. No trace collector is required.
+
+Set the rules logger to DEBUG to see a line per rule:
+
+```properties
+logging.level.com.gdit.applications.editrules.rules.EditRuleEngine=DEBUG
+```
+
+## Rules
+
+| Code | Check |
+| --- | --- |
+| E001 | Age is 14 through 120, using UTC on the request date |
+| E002 | Student SSN matches `^\d{3}-?\d{2}-?\d{4}$`. A present spouse SSN uses the same pattern |
+| E003 | Dependent students have parent income. `0` counts as provided |
+| E004 | Student income is present and not negative. A present parent income is not negative |
+| E005 | Household is at least 1. College is 0 or more and does not exceed the household |
+| E006 | State is one of the 50 states or DC, uppercase |
+| E007 | Marital status is `single` or `married`. Married requires spouse first name and SSN |
+
+The checked-in contract is [openapi.yaml](openapi.yaml). Design notes are in [DECISIONS.MD](DECISIONS.MD).

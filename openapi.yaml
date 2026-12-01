@@ -81,7 +81,11 @@ paths:
                         fieldPath: "income.studentIncome"
 
         "400":
-          description: Invalid request payload (e.g., unparseable JSON, missing required top-level fields).
+          description: |
+            The request body could not be read as JSON. This covers an empty body, malformed JSON,
+            and a value whose JSON type cannot bind (for example a string where a number is required).
+            A JSON object that parses, including one with missing or invalid field values, returns `200`
+            with validation violations.
           content:
             application/json:
               schema:
@@ -160,7 +164,8 @@ components:
           type: string
           format: date
           description: |
-            Student's date of birth (YYYY-MM-DD). Age is calculated as of the request submission date.
+            Student's date of birth (YYYY-MM-DD). Age is calculated in whole years as of the request date in UTC.
+            The student must be at least 14 and no older than 120.
           example: "2003-05-15"
 
     SpouseInfo:
@@ -187,8 +192,8 @@ components:
         - dependent
         - independent
       description: |
-        Whether the student is claimed as a dependent. Only `"single"` and `"married"` are used
-        in this exercise; real FAFSA also includes `"separated"`, `"divorced"`, and `"widowed"`.
+        Whether the student is a dependent or independent.
+        Only `"dependent"` and `"independent"` are recognized. Any other value is reported as edit E003.
       example: "dependent"
 
     MaritalStatus:
