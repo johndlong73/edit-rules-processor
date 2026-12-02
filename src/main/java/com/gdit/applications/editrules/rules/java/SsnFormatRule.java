@@ -25,7 +25,7 @@ public class SsnFormatRule implements EditRule {
 
 	public static final String SPOUSE_FIELD = "spouseInfo.ssn";
 
-	private static final Pattern SSN = Pattern.compile("^\\d{3}-?\\d{2}-?\\d{4}$");
+	private static final Pattern NINE_DIGITS = Pattern.compile("^\\d{9}$");
 
 	@Override
 	public String code() {
@@ -41,16 +41,20 @@ public class SsnFormatRule implements EditRule {
 		if (studentSsn == null || studentSsn.isBlank()) {
 			violations.add(new Violation(CODE, REQUIRED, STUDENT_FIELD));
 		}
-		else if (!SSN.matcher(studentSsn).matches()) {
+		else if (!isNineDigits(studentSsn)) {
 			violations.add(new Violation(CODE, INVALID, STUDENT_FIELD));
 		}
 		String spouseSsn = application == null || application.spouseInfo() == null
 				? null
 				: application.spouseInfo().ssn();
-		if (spouseSsn != null && !spouseSsn.isBlank() && !SSN.matcher(spouseSsn).matches()) {
+		if (spouseSsn != null && !spouseSsn.isBlank() && !isNineDigits(spouseSsn)) {
 			violations.add(new Violation(CODE, INVALID, SPOUSE_FIELD));
 		}
 		return List.copyOf(violations);
+	}
+
+	private static boolean isNineDigits(String ssn) {
+		return NINE_DIGITS.matcher(ssn.replace("-", "")).matches();
 	}
 
 }

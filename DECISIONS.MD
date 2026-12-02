@@ -8,7 +8,7 @@
 
 2. **Age reference date:** Age is calculated as of the application submission date, not January 1 of the award year or the processing date. This is the simplest interpretation and consistent with real-time validation.
 
-3. **SSN format:** The contract pattern is `^\d{3}-?\d{2}-?\d{4}$`, so dashes are optional between the 3-2-4 groups (`123456789`, `123-45-6789`). Do not apply SSA-specific rules (no `000`/`666`/`9xx` area numbers). The student SSN is always checked. A spouse SSN is checked by the same rule only when a value is present. A missing spouse SSN is left to the marital-status rule. Messages never include the submitted number.
+3. **SSN format:** Dashes are stripped, then the remainder must be exactly 9 digits. A dash may sit anywhere, including more than one in a row (`123456789`, `123-45-6789`, `12-345-6789`). Do not apply SSA-specific rules (no `000`/`666`/`9xx` area numbers). The student SSN is always checked. A spouse SSN is checked by the same rule only when a value is present. A missing spouse SSN is left to the marital-status rule. Messages never include the submitted number.
 
 4. **Valid state codes:** Accept the 50 state abbreviations (AL–WY) plus DC. Do not include territories (PR, GU, VI, AS, MP), military addresses (AA, AE, AP), or foreign country codes. This is the most common interpretation for "US state."
 

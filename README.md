@@ -95,7 +95,7 @@ logging.level.com.gdit.applications.editrules.rules.EditRuleEngine=DEBUG
 | Code | Check |
 | --- | --- |
 | E001 | Age is 14 through 120, using UTC on the request date |
-| E002 | Student SSN matches `^\d{3}-?\d{2}-?\d{4}$`. A present spouse SSN uses the same pattern |
+| E002 | Dashes are stripped from the student SSN, then exactly 9 digits must remain. A present spouse SSN is checked the same way |
 | E003 | Dependent students have parent income. `0` counts as provided |
 | E004 | Student income is present and not negative. A present parent income is not negative |
 | E005 | Household is at least 1. College is 0 or more and does not exceed the household |

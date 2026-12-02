@@ -25,6 +25,8 @@ class SsnFormatRuleTest {
 		assertTrue(rule.evaluate(application("123-45-6789", "987-65-4321")).isEmpty());
 		assertTrue(rule.evaluate(application("12345-6789", null)).isEmpty());
 		assertTrue(rule.evaluate(application("123-456789", null)).isEmpty());
+		assertTrue(rule.evaluate(application("12-345-6789", "123--45--6789")).isEmpty());
+		assertTrue(rule.evaluate(application("-123456789-", null)).isEmpty());
 	}
 
 	@Test
@@ -40,6 +42,8 @@ class SsnFormatRuleTest {
 		java.util.List<Violation> violations = rule.evaluate(application("12345678", null));
 		assertStudent(violations, SsnFormatRule.INVALID);
 		assertTrue(violations.stream().noneMatch(violation -> violation.message().contains("12345678")));
+		assertStudent(rule.evaluate(application("123-456-7890", null)), SsnFormatRule.INVALID);
+		assertStudent(rule.evaluate(application("---", null)), SsnFormatRule.INVALID);
 	}
 
 	@Test
