@@ -1,5 +1,9 @@
 plugins {
 	id 'java'
+	id 'jacoco'
+	id 'checkstyle'
+	id 'com.github.spotbugs' version '6.5.15'
+	id 'info.solidsoft.pitest' version '1.19.0'
 	id 'org.springframework.boot' version '4.2.0'
 	id 'io.spring.dependency-management' version '1.1.7'
 }
@@ -13,29 +17,98 @@ java {
 	}
 }
 
+jacoco {
+	toolVersion = '0.8.16'
+}
+
+checkstyle {
+	toolVersion = '14.5.0'
+	maxWarnings = 0
+}
+
+spotbugs {
+	ignoreFailures = false
+	showStackTraces = true
+	effort = com.github.spotbugs.snom.Effort.valueOf('MAX')
+	reportLevel = com.github.spotbugs.snom.Confidence.valueOf('MEDIUM')
+}
+
+pitest {
+	pitestVersion = '1.30.2'
+	junit5PluginVersion = '1.2.3'
+	addJUnitPlatformLauncher = false
+	timestampedReports = false
+	targetClasses = [
+		'com.gdit.applications.editrules.rules.*',
+		'com.gdit.applications.editrules.api.ApiExceptionHandler',
+		'com.gdit.applications.editrules.domain.*'
+	]
+	excludedClasses = ['com.gdit.applications.editrules.rules.RuleProviderConfiguration']
+	targetTests = [
+		'com.gdit.applications.editrules.rules.*',
+		'com.gdit.applications.editrules.api.ApiExceptionHandlerTest'
+	]
+	outputFormats = ['HTML']
+	mutationThreshold = 98
+}
+
 repositories {
 	mavenCentral()
 }
 
 dependencies {
-	implementation 'org.springframework.boot:spring-boot-micrometer-tracing-brave'
 	implementation 'org.springframework.boot:spring-boot-starter-actuator'
+	implementation 'org.springframework.boot:spring-boot-starter-opentelemetry'
 	implementation 'org.springframework.boot:spring-boot-starter-webmvc'
-	implementation 'io.micrometer:micrometer-tracing-bridge-brave'
 	implementation 'org.springdoc:springdoc-openapi-starter-webmvc-ui:3.2.1'
-	compileOnly 'org.projectlombok:lombok'
-	developmentOnly 'org.springframework.boot:spring-boot-docker-compose'
-	annotationProcessor 'org.projectlombok:lombok'
-	testImplementation 'org.springframework.boot:spring-boot-micrometer-tracing-test'
+	implementation 'io.micrometer:micrometer-registry-prometheus'
 	testImplementation 'org.springframework.boot:spring-boot-starter-actuator-test'
 	testImplementation 'org.springframework.boot:spring-boot-starter-webmvc-test'
-	testImplementation 'org.springframework.boot:spring-boot-testcontainers'
-	testImplementation 'org.testcontainers:testcontainers-junit-jupiter'
-	testCompileOnly 'org.projectlombok:lombok'
 	testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
-	testAnnotationProcessor 'org.projectlombok:lombok'
 }
 
 tasks.named('test') {
 	useJUnitPlatform()
+	finalizedBy tasks.named('jacocoTestReport')
+}
+
+tasks.named('jacocoTestCoverageVerification') {
+	dependsOn tasks.named('test')
+	violationRules {
+		rule {
+			element = 'BUNDLE'
+			excludes = [
+				'com.gdit.applications.editrules.EditRulesProcessorApplication'
+			]
+			limit {
+				counter = 'LINE'
+				value = 'COVEREDRATIO'
+				minimum = 0.90
+			}
+			limit {
+				counter = 'BRANCH'
+				value = 'COVEREDRATIO'
+				minimum = 0.90
+			}
+		}
+	}
+}
+
+tasks.withType(Checkstyle).configureEach {
+	reports {
+		xml.required = true
+		html.required = true
+	}
+}
+
+tasks.withType(com.github.spotbugs.snom.SpotBugsTask).configureEach {
+	reports {
+		html {
+			required = true
+		}
+	}
+}
+
+tasks.named('check') {
+	dependsOn tasks.named('jacocoTestCoverageVerification')
 }
