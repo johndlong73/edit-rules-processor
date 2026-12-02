@@ -11,9 +11,6 @@ import com.gdit.applications.editrules.domain.ApplicationData;
 import com.gdit.applications.editrules.domain.ValidationResult;
 import com.gdit.applications.editrules.domain.Violation;
 
-import io.micrometer.observation.Observation;
-import io.micrometer.observation.ObservationRegistry;
-
 @Service
 public class EditRuleEngine {
 
@@ -21,11 +18,8 @@ public class EditRuleEngine {
 
 	private final RuleProvider ruleProvider;
 
-	private final ObservationRegistry observationRegistry;
-
-	public EditRuleEngine(RuleProvider ruleProvider, ObservationRegistry observationRegistry) {
+	public EditRuleEngine(RuleProvider ruleProvider) {
 		this.ruleProvider = ruleProvider;
-		this.observationRegistry = observationRegistry;
 	}
 
 	public ValidationResult validate(ApplicationData application) {
@@ -37,22 +31,9 @@ public class EditRuleEngine {
 	}
 
 	private List<Violation> evaluate(EditRule rule, ApplicationData application) {
-		Observation observation = Observation.createNotStarted("edit.rule", observationRegistry)
-				.contextualName(rule.code())
-				.lowCardinalityKeyValue("rule.code", rule.code())
-				.start();
-		try (Observation.Scope ignored = observation.openScope()) {
-			List<Violation> found = rule.evaluate(application);
-			log.debug("rule={} violationCount={}", rule.code(), found.size());
-			return found;
-		}
-		catch (RuntimeException exception) {
-			observation.error(exception);
-			throw exception;
-		}
-		finally {
-			observation.stop();
-		}
+		List<Violation> found = rule.evaluate(application);
+		log.debug("rule={} violationCount={}", rule.code(), found.size());
+		return found;
 	}
 
 }

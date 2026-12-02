@@ -82,7 +82,7 @@ Age uses the UTC date of the request, so a date of birth in 2015 stops failing E
 | `GET /v3/api-docs` | Generated OpenAPI document |
 | `GET /swagger-ui/index.html` | Swagger UI |
 
-Rules come from the Java provider (`rules.source=java`). Each rule evaluation is a child span. Spans are written to the log. No trace collector is required.
+Rules come from the Java provider (`rules.source=java`). A request is one span, the HTTP span, and that span is written to the log. No trace collector is required.
 
 Set the rules logger to DEBUG to see a line per rule:
 

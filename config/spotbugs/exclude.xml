@@ -1,9 +1,0 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<FindBugsFilter>
-    <!-- Spring injects this collaborator. It is not a value object, so copying it is not meaningful. -->
-    <Match>
-        <Class name="com.gdit.applications.editrules.rules.EditRuleEngine"/>
-        <Field name="observationRegistry"/>
-        <Bug pattern="EI_EXPOSE_REP2"/>
-    </Match>
-</FindBugsFilter>

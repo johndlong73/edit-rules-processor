@@ -31,7 +31,6 @@ spotbugs {
 	showStackTraces = true
 	effort = com.github.spotbugs.snom.Effort.valueOf('MAX')
 	reportLevel = com.github.spotbugs.snom.Confidence.valueOf('MEDIUM')
-	excludeFilter = layout.projectDirectory.file('config/spotbugs/exclude.xml').asFile
 }
 
 pitest {

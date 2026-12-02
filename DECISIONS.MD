@@ -48,7 +48,7 @@
 
 20. **Static analysis on check:** Checkstyle 14.5.0 and SpotBugs (Gradle plugin 6.5.15, which pulls a Java 25-capable SpotBugs) fail `./gradlew check` on violations. Checkstyle uses `config/checkstyle/checkstyle.xml`, which matches the existing layout: tabs, braces at the end of the line, and `catch` / `else` / `finally` on the following line. SpotBugs runs at maximum effort and medium confidence on main and test classes.
 
-21. **Mutation testing is separate from check:** PIT 1.30.2 (`./gradlew pitest`) mutation-tests the rules, the domain types, and `ApiExceptionHandler` using the plain unit tests. It fails below a 98% mutation score. It is not part of `check`, because each mutant reruns the tests. The Spring context tests stay on `check`. Two mutants are left: removing `Observation.stop` still returns the same validation result under `ObservationRegistry.NOOP`, and `RuleProviderConfiguration` is only invoked when Spring starts.
+21. **Mutation testing is separate from check:** PIT 1.30.2 (`./gradlew pitest`) mutation-tests the rules, the domain types, and `ApiExceptionHandler` using the plain unit tests. It fails below a 98% mutation score. It is not part of `check`, because each mutant reruns the tests. The Spring context tests stay on `check`. One mutant is left: `RuleProviderConfiguration` is only invoked when Spring starts.
 
 22. **Rule changes during the year:** This submission implements the Java provider only. Each rule is a `@JavaEditRule` component, active when `rules.source` is `java` (the default). `RuleProviderConfiguration` is the factory: a YAML/SpEL provider is a second bean conditioned on `rules.source=yaml`, and the Java rules stay out of that context because they carry the same condition. Complex rule changes still go through code review.
 
@@ -68,9 +68,9 @@
 
 **Logs** — SLF4J over Spring Boot's Logback. Micrometer Tracing puts `traceId` and `spanId` on the MDC, and the console pattern prints them. Log levels: `INFO` for an incoming validation request, `DEBUG` for each rule's violation count, `WARN` when the result is invalid, `ERROR` for an unexpected exception. Logs carry rule codes and field paths. They do not carry SSNs or the request body.
 
-**Metrics** — Spring Boot Actuator with Micrometer. `/actuator/health` and `/actuator/prometheus` are exposed. The OpenTelemetry starter turns the default metrics export off, so Prometheus is enabled explicitly with `management.prometheus.metrics.export.enabled=true`. No custom metrics. `http.server.requests` covers latency and errors, JVM metrics cover saturation, and Spring MVC metrics cover traffic.
+**Metrics** — Spring Boot Actuator with Micrometer. `/actuator/health` and `/actuator/prometheus` are exposed. The OpenTelemetry starter also registers an OTLP meter registry that pushes to `http://localhost:4318/v1/metrics` every minute. With no collector running, that push fails and the error lands in the log. `management.otlp.metrics.export.enabled=false` turns the push off. Prometheus scrape stays on through `management.prometheus.metrics.export.enabled=true`. No custom metrics. `http.server.requests` covers latency and errors, JVM metrics cover saturation, and Spring MVC metrics cover traffic.
 
-**Traces** — Micrometer Tracing with the OpenTelemetry bridge (`spring-boot-starter-opentelemetry`), not Brave and not a hand-wired OpenTelemetry SDK. Sampling is 1.0 so a local run records every request. The engine opens a child observation named with the rule code under the HTTP span. A `SpanExporter` bean logs the span name, trace id, span id, and parent through SLF4J. No OTLP endpoint is configured, so nothing has to be running to collect traces. Pointing `management.opentelemetry.tracing.export.otlp.endpoint` at a collector is the production switch.
+**Traces** — Micrometer Tracing with the OpenTelemetry bridge (`spring-boot-starter-opentelemetry`), not Brave and not a hand-wired OpenTelemetry SDK. Sampling is 1.0 so a local run records every request. The trace is the HTTP span. The validation log already carries that span's trace id and span id. A per-rule child span had no log line of its own, so the engine does not open one. A `SpanExporter` bean logs the span name, trace id, span id, and parent through SLF4J. No OTLP endpoint is configured, so nothing has to be running to collect traces. Pointing `management.opentelemetry.tracing.export.otlp.endpoint` at a collector is the production switch.
 
 **Rationale:** Logs, metrics, and traces are all on the path a request already takes. The logging exporter shows the trace tree without a collector.
 
@@ -115,9 +115,9 @@
 - The plugin is licensed. It needs an `arcmutate-licence.txt` at the project root.
 - It clears the Spring context after each test so a cached context cannot hide a mutant, and it can delete annotations such as `@NotEmpty`, `@PreAuthorize`, and `@ResponseStatus`. `pitest` runs the plain unit tests. The mutated rules are ordinary Java, with no Bean Validation or security annotations.
 - Arcmutate's own guidance is to prefer those plain tests. The Spring context tests stay on `check`.
-- The two mutants left open are outside what this plugin changes. Removing `Observation.stop` still returns the same result under `ObservationRegistry.NOOP`. `RuleProviderConfiguration` runs only when Spring starts.
+- The mutant left open is outside what this plugin changes. `RuleProviderConfiguration` runs only when Spring starts.
 
 ## Time spent
 
-Fill in before submission: 70 minutes
+Fill in before submission: 80 minutes
 

@@ -21,8 +21,6 @@ import com.gdit.applications.editrules.rules.java.StateCodeRule;
 import com.gdit.applications.editrules.rules.java.StudentAgeRule;
 import com.gdit.applications.editrules.support.Applications;
 
-import io.micrometer.observation.ObservationRegistry;
-
 class EditRuleEngineTest {
 
 	@Test
@@ -75,7 +73,7 @@ class EditRuleEngineTest {
 				new IncomeNonNegativeRule(),
 				new DependentParentIncomeRule(),
 				new SsnFormatRule(),
-				new StudentAgeRule(Applications.CLOCK))), ObservationRegistry.NOOP);
+				new StudentAgeRule(Applications.CLOCK))));
 
 		ValidationResult valid = engine.validate(Applications.valid());
 		assertTrue(valid.valid());
@@ -87,7 +85,7 @@ class EditRuleEngineTest {
 
 	private static EditRuleEngine engine(EditRule... rules) {
 		List<EditRule> ordered = List.of(rules);
-		return new EditRuleEngine(() -> ordered, ObservationRegistry.NOOP);
+		return new EditRuleEngine(() -> ordered);
 	}
 
 	private static EditRule rule(String code, String message) {
