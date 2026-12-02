@@ -58,6 +58,22 @@ class HouseholdLogicRuleTest {
 	}
 
 	@Test
+	void reportsEachMissingCountWithoutComparingThem() {
+		assertOnly(rule.evaluate(household(new Household(4, null))), HouseholdLogicRule.COLLEGE_COUNT_REQUIRED,
+				HouseholdLogicRule.COLLEGE_FIELD);
+		assertOnly(rule.evaluate(household(new Household(null, 1))), HouseholdLogicRule.HOUSEHOLD_COUNT_REQUIRED,
+				HouseholdLogicRule.HOUSEHOLD_COUNT_FIELD);
+
+		List<Violation> missingCollege = rule.evaluate(household(new Household(0, null)));
+		assertEquals(List.of(HouseholdLogicRule.HOUSEHOLD_TOO_SMALL, HouseholdLogicRule.COLLEGE_COUNT_REQUIRED),
+				missingCollege.stream().map(Violation::message).toList());
+
+		List<Violation> negativeCollege = rule.evaluate(household(new Household(null, -1)));
+		assertEquals(List.of(HouseholdLogicRule.HOUSEHOLD_COUNT_REQUIRED, HouseholdLogicRule.COLLEGE_NEGATIVE),
+				negativeCollege.stream().map(Violation::message).toList());
+	}
+
+	@Test
 	void acceptsCollegeWithinTheHousehold() {
 		assertTrue(rule.evaluate(household(new Household(1, 0))).isEmpty());
 		assertTrue(rule.evaluate(household(new Household(4, 4))).isEmpty());

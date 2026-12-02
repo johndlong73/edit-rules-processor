@@ -21,7 +21,7 @@ A body that parses returns `200` with `{ "valid", "violations" }`. `400` is only
 
 `check` runs Checkstyle, SpotBugs, the tests, and the JaCoCo gate: 90% line coverage and 90% branch coverage.
 
-`pitest` is separate. It mutation-tests the rules, the domain types, and `ApiExceptionHandler` with the plain unit tests, and fails if the mutation score drops below 98%. The HTML report is `build/reports/pitest/index.html`.
+`pitest` is separate. It mutation-tests the rules, the domain types, and `ApiExceptionHandler` with the plain unit tests, and fails if the mutation score drops below 98%. `RuleProviderConfiguration` is outside that set. The HTML report is `build/reports/pitest/index.html`.
 
 ## Run
 

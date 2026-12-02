@@ -43,6 +43,7 @@ pitest {
 		'com.gdit.applications.editrules.api.ApiExceptionHandler',
 		'com.gdit.applications.editrules.domain.*'
 	]
+	excludedClasses = ['com.gdit.applications.editrules.rules.RuleProviderConfiguration']
 	targetTests = [
 		'com.gdit.applications.editrules.rules.*',
 		'com.gdit.applications.editrules.api.ApiExceptionHandlerTest'

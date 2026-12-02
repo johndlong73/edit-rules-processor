@@ -48,7 +48,7 @@
 
 20. **Static analysis on check:** Checkstyle 14.5.0 and SpotBugs (Gradle plugin 6.5.15, which pulls a Java 25-capable SpotBugs) fail `./gradlew check` on violations. Checkstyle uses `config/checkstyle/checkstyle.xml`, which matches the existing layout: tabs, braces at the end of the line, and `catch` / `else` / `finally` on the following line. SpotBugs runs at maximum effort and medium confidence on main and test classes.
 
-21. **Mutation testing is separate from check:** PIT 1.30.2 (`./gradlew pitest`) mutation-tests the rules, the domain types, and `ApiExceptionHandler` using the plain unit tests. It fails below a 98% mutation score. It is not part of `check`, because each mutant reruns the tests. The Spring context tests stay on `check`. One mutant is left: `RuleProviderConfiguration` is only invoked when Spring starts.
+21. **Mutation testing is separate from check:** PIT 1.30.2 (`./gradlew pitest`) mutation-tests the rules, the domain types, and `ApiExceptionHandler` using the plain unit tests. It fails below a 98% mutation score. It is not part of `check`, because each mutant reruns the tests. The Spring context tests stay on `check`. `RuleProviderConfiguration` is excluded: it is a `@Bean` factory, and the mutation run does not start Spring.
 
 22. **Rule changes during the year:** This submission implements the Java provider only. Each rule is a `@JavaEditRule` component, active when `rules.source` is `java` (the default). `RuleProviderConfiguration` is the factory: a YAML/SpEL provider is a second bean conditioned on `rules.source=yaml`, and the Java rules stay out of that context because they carry the same condition. Complex rule changes still go through code review.
 
@@ -115,7 +115,7 @@
 - The plugin is licensed. It needs an `arcmutate-licence.txt` at the project root.
 - It clears the Spring context after each test so a cached context cannot hide a mutant, and it can delete annotations such as `@NotEmpty`, `@PreAuthorize`, and `@ResponseStatus`. `pitest` runs the plain unit tests. The mutated rules are ordinary Java, with no Bean Validation or security annotations.
 - Arcmutate's own guidance is to prefer those plain tests. The Spring context tests stay on `check`.
-- The mutant left open is outside what this plugin changes. `RuleProviderConfiguration` runs only when Spring starts.
+- `RuleProviderConfiguration` is excluded from the mutation set. Its only mutant is a null return from the `@Bean` method, and that method runs when Spring starts.
 
 ## Time spent
 
