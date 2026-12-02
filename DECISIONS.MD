@@ -35,9 +35,14 @@
 
 ## Decisions
 
+### AI Usage
+I leaned heavily into AI for this project.  Since I was running low on Claude tokens within Cursor I used local models and the Pi coding harness for up front analysis and requirements capture.  Once I had a solid collection of foundational documents for providing model context I used Grok 4.7 within cursor for all code generation.
+
+I chose to bootstrap the code using Spring Initializr because past experience has taught me that I can waste a lot of time and tokens if I let an agent bootstrap a Springboot project from scratch.
+
 ### Authentication
 
-**Decision:** The API is left unsecured for this assignment. In production, this endpoint would be protected by OAuth 2.0 / OIDC (for user-facing flows) or an API key / mTLS (for service-to-service calls). Adding security would introduce unnecessary complexity — authentication middleware, token validation, key management — that distracts from the core deliverable. The validation logic itself is stateless and does not depend on the caller's identity, so security is an orthogonal concern.
+**Decision:** The API is left unsecured for this assignment. In production, this endpoint would likely be protected by OAuth 2.0 / OIDC (for user-facing flows) or an API key / mTLS (for service-to-service calls). Adding security would introduce unnecessary complexity — authentication middleware, token validation, key management — that distracts from the core deliverable. The validation logic itself is stateless and does not depend on the caller's identity, so security is an orthogonal concern.
 
 ### Service Discovery
 
@@ -59,7 +64,7 @@
 
 **Decision:** The `severity` field is omitted from the API response. The assignment says "rules can have different severity levels (you decide how to categorize)," 
 
-All 7 rules are hard errors, so there is no severity nuance to convey at this time. More importantly, introducing new severity values into the response would be a contract-breaking change if a future non-blocking rule is added. Whereas well-behaved clients ignore unknown fields, so `severity` can be added later without breaking existing consumers.
+All 7 rules appear by my analysis to be blocking errors, so there is no severity nuance to convey at this time. More importantly, introducing new severity values into the response would be a contract-breaking change if a future non-blocking rule is added. Whereas well-behaved clients ignore unknown fields, so `severity` can be added later without breaking existing consumers.
 
 ### State Code Source of Truth
 
@@ -111,7 +116,7 @@ Without clear performance target specifications I elected to make a very light w
 
 Should the number of rules increase to the point where performance is impacted I would likely consider a distributed asynchronous solution.  In this imagined scenario, rules would run asynchronously in parallel across multiple processors.  The results would be collected before returning them to the user.
 
-The solution implemented here can easily scale vertically by adding RAM and CPU, or horizontally by adding more instances to a cluster.
+Even so, the solution implemented here can easily scale vertically by adding RAM and CPU, or horizontally by adding more instances to a cluster.
 
 ### Container image
 
@@ -128,5 +133,5 @@ I judge the containerization illustrated in this project to be demo quality only
 
 ## Time spent
 
-Fill in before submission: approximately 2 hours
+Fill in before submission: approximately 2.5 hours
 
