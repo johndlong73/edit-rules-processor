@@ -8,6 +8,7 @@ import java.time.ZoneOffset;
 import com.gdit.applications.editrules.domain.ApplicationData;
 import com.gdit.applications.editrules.domain.Household;
 import com.gdit.applications.editrules.domain.Income;
+import com.gdit.applications.editrules.domain.MaritalStatus;
 import com.gdit.applications.editrules.domain.StudentInfo;
 
 public final class Applications {
@@ -21,7 +22,7 @@ public final class Applications {
 		return new ApplicationData(
 				new StudentInfo("Jane", "Smith", "123456789", "2003-05-15"),
 				"dependent",
-				"single",
+				MaritalStatus.SINGLE.value(),
 				null,
 				new Household(4, 1),
 				new Income(new BigDecimal("5000"), new BigDecimal("65000")),
@@ -32,7 +33,7 @@ public final class Applications {
 		return new ApplicationData(
 				new StudentInfo("John", "Doe", "invalid", "2015-01-01"),
 				"dependent",
-				"married",
+				MaritalStatus.MARRIED.value(),
 				null,
 				new Household(2, 5),
 				new Income(new BigDecimal("-1000"), null),

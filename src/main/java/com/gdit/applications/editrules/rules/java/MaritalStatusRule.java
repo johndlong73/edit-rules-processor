@@ -5,6 +5,7 @@ import java.util.List;
 import org.springframework.core.annotation.Order;
 
 import com.gdit.applications.editrules.domain.ApplicationData;
+import com.gdit.applications.editrules.domain.MaritalStatus;
 import com.gdit.applications.editrules.domain.SpouseInfo;
 import com.gdit.applications.editrules.domain.Violation;
 import com.gdit.applications.editrules.rules.EditRule;
@@ -33,14 +34,15 @@ public class MaritalStatusRule implements EditRule {
 
 	@Override
 	public List<Violation> evaluate(ApplicationData application) {
-		String status = application == null ? null : application.maritalStatus();
-		if (status == null || status.isBlank()) {
+		String raw = application == null ? null : application.maritalStatus();
+		if (raw == null || raw.isBlank()) {
 			return List.of(new Violation(CODE, STATUS_REQUIRED, STATUS_FIELD));
 		}
-		if (!"single".equals(status) && !"married".equals(status)) {
+		MaritalStatus status = MaritalStatus.fromValue(raw);
+		if (status == null) {
 			return List.of(new Violation(CODE, STATUS_INVALID, STATUS_FIELD));
 		}
-		if ("single".equals(status)) {
+		if (status == MaritalStatus.SINGLE) {
 			return List.of();
 		}
 		SpouseInfo spouse = application.spouseInfo();

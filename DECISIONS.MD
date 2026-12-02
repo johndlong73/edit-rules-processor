@@ -14,7 +14,7 @@
 
 5. **Negative income:** Only `studentIncome` and `parentIncome` are validated for non-negativity. The assignment sample data only includes these two fields, so I'm not applying this rule to other potential income fields.
 
-6. **Marital status values:** The complete set is `single` and `married`. Real FAFSA includes separated, divorced, and widowed, but the assignment explicitly lists only these two. If other values arrive, the marital status rule (Rule 7) would fail since it's not a recognized enum value.
+6. **Marital status values:** The complete set is `single` and `married`, represented by the `MaritalStatus` enum. Real FAFSA includes separated, divorced, and widowed, but the assignment explicitly lists only these two. The JSON field stays a string. An unrecognized value is E007, and the other rules still run. A domain enum on the request object would make Jackson reject that value before the rules run.
 
 7. **Spouse information required:** "Spouse information is required" means both spouse `firstName` and spouse `ssn` must be present when marital status is `married`. Missing either field triggers the marital status rule failure.
 
