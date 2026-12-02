@@ -129,7 +129,10 @@ Even so, the solution implemented here can easily scale vertically by adding RAM
 - **Jib:** Use this when a later CI job must push to a registry without a Docker daemon.
 
 **Note:**
-I judge the containerization illustrated in this project to be demo quality only.  It would likely need some rework and definitely need gaps filled in order to deploy this in a cloud environment.  It does however start and handle requests in my local podman environment.  
+I judge the containerization illustrated in this project to be demo quality only.  It would likely need some rework and definitely need gaps filled in order to deploy this in a cloud environment.  It does however start and handle requests in my local podman environment.
+
+### CICD & IAC
+Continuous Integration and Deployment (CICD) and Infrastructure as Code (AIC) are not implemented in this project due to time constraints.  If needed for demonstration purposes I would strongly consider using LocalStack for AWS cloud emulation along with CloudFormation or Terraform/Tofu for AIC.
 
 ## Time spent
 
