@@ -52,6 +52,18 @@ pitest {
 	mutationThreshold = 98
 }
 
+sourceSets {
+	integrationTest {
+		compileClasspath += sourceSets.main.output
+		runtimeClasspath += sourceSets.main.output
+	}
+}
+
+configurations {
+	integrationTestImplementation.extendsFrom testImplementation
+	integrationTestRuntimeOnly.extendsFrom testRuntimeOnly
+}
+
 repositories {
 	mavenCentral()
 }
@@ -65,11 +77,27 @@ dependencies {
 	testImplementation 'org.springframework.boot:spring-boot-starter-actuator-test'
 	testImplementation 'org.springframework.boot:spring-boot-starter-webmvc-test'
 	testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+	integrationTestImplementation 'io.cucumber:cucumber-java:8.1.0'
+	integrationTestImplementation 'io.cucumber:cucumber-spring:8.1.0'
+	integrationTestImplementation 'io.cucumber:cucumber-junit-platform-engine:8.1.0'
+	integrationTestImplementation 'org.junit.platform:junit-platform-suite'
 }
 
 tasks.named('test') {
 	useJUnitPlatform()
 	finalizedBy tasks.named('jacocoTestReport')
+}
+
+tasks.register('integrationTest', Test) {
+	description = 'Runs Cucumber API scenarios.'
+	group = 'verification'
+	testClassesDirs = sourceSets.integrationTest.output.classesDirs
+	classpath = sourceSets.integrationTest.runtimeClasspath
+	useJUnitPlatform()
+	shouldRunAfter test
+	jacoco {
+		enabled = false
+	}
 }
 
 tasks.named('jacocoTestCoverageVerification') {
