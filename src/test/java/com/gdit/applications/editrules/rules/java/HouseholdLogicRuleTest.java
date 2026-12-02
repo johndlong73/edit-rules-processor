@@ -51,6 +51,10 @@ class HouseholdLogicRuleTest {
 		assertEquals(2, both.size());
 		assertEquals(HouseholdLogicRule.HOUSEHOLD_TOO_SMALL, both.get(0).message());
 		assertEquals(HouseholdLogicRule.COLLEGE_EXCEEDS_HOUSEHOLD, both.get(1).message());
+		List<Violation> zeroCollege = rule.evaluate(household(new Household(-1, 0)));
+		assertEquals(2, zeroCollege.size());
+		assertEquals(HouseholdLogicRule.HOUSEHOLD_TOO_SMALL, zeroCollege.get(0).message());
+		assertEquals(HouseholdLogicRule.COLLEGE_EXCEEDS_HOUSEHOLD, zeroCollege.get(1).message());
 	}
 
 	@Test

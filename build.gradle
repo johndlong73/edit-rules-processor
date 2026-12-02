@@ -3,6 +3,7 @@ plugins {
 	id 'jacoco'
 	id 'checkstyle'
 	id 'com.github.spotbugs' version '6.5.15'
+	id 'info.solidsoft.pitest' version '1.19.0'
 	id 'org.springframework.boot' version '4.2.0'
 	id 'io.spring.dependency-management' version '1.1.7'
 }
@@ -31,6 +32,24 @@ spotbugs {
 	effort = com.github.spotbugs.snom.Effort.valueOf('MAX')
 	reportLevel = com.github.spotbugs.snom.Confidence.valueOf('MEDIUM')
 	excludeFilter = layout.projectDirectory.file('config/spotbugs/exclude.xml').asFile
+}
+
+pitest {
+	pitestVersion = '1.30.2'
+	junit5PluginVersion = '1.2.3'
+	addJUnitPlatformLauncher = false
+	timestampedReports = false
+	targetClasses = [
+		'com.gdit.applications.editrules.rules.*',
+		'com.gdit.applications.editrules.api.ApiExceptionHandler',
+		'com.gdit.applications.editrules.domain.*'
+	]
+	targetTests = [
+		'com.gdit.applications.editrules.rules.*',
+		'com.gdit.applications.editrules.api.ApiExceptionHandlerTest'
+	]
+	outputFormats = ['HTML']
+	mutationThreshold = 98
 }
 
 repositories {
