@@ -113,6 +113,18 @@ Should the number of rules increase to the point where performance is impacted I
 
 The solution implemented here can easily scale vertically by adding RAM and CPU, or horizontally by adding more instances to a cluster.
 
+### Container image
+
+**Decision:** `./gradlew bootBuildImage` builds an OCI image with Paketo buildpacks and loads it into the local Docker daemon as `edit-rules-processor:0.0.1-SNAPSHOT`. `BP_JVM_VERSION=25` selects the runtime. The task is not part of `check` or `build`, and it does not publish to a registry.
+
+**Rationale:** The Spring Boot plugin already owns this task. Paketo supplies the JVM, a non-root user, and the image layers. The only new requirement is a local Docker daemon.
+
+**Alternatives considered:**
+- **Dockerfile:** Use this if the base image must be a company-approved one, or if the network cannot pull Paketo from ghcr.io.
+- **Jib:** Use this when a later CI job must push to a registry without a Docker daemon.
+
+**Note:**
+I judge the containerization illustrated in this project to be demo quality only.  It would likely need some rework and definitely need gaps filled in order to deploy this in a cloud environment.  It does however start and handle requests in my local podman environment.  
 
 ## Time spent
 
