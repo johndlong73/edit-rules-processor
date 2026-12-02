@@ -107,6 +107,16 @@
 - **All-YAML, no Java classes:** Faster to add rules, but loses type safety and makes the coverage gate harder to meet inside this review.
 - **Third-party engine:** Easy Rules was rejected. It is unmaintained, has thread-safety concerns, and its `fire()` model is action-oriented rather than validation-oriented. Drools was rejected because its complexity would put the two-hour delivery at risk.
 
+### Arcmutate Spring plugin
+
+**Decision:** The Arcmutate Spring plugin is not added. PIT prints a notice during `./gradlew pitest` because Spring is on the classpath and links to the [Spring support](https://docs.arcmutate.com/docs/spring.html) page. The task still passes.
+
+**Rationale:**
+- The plugin is licensed. It needs an `arcmutate-licence.txt` at the project root.
+- It clears the Spring context after each test so a cached context cannot hide a mutant, and it can delete annotations such as `@NotEmpty`, `@PreAuthorize`, and `@ResponseStatus`. `pitest` runs the plain unit tests. The mutated rules are ordinary Java, with no Bean Validation or security annotations.
+- Arcmutate's own guidance is to prefer those plain tests. The Spring context tests stay on `check`.
+- The two mutants left open are outside what this plugin changes. Removing `Observation.stop` still returns the same result under `ObservationRegistry.NOOP`. `RuleProviderConfiguration` runs only when Spring starts.
+
 ## Time spent
 
 Fill in before submission: 70 minutes
