@@ -1,6 +1,8 @@
 plugins {
 	id 'java'
 	id 'jacoco'
+	id 'checkstyle'
+	id 'com.github.spotbugs' version '6.5.15'
 	id 'org.springframework.boot' version '4.2.0'
 	id 'io.spring.dependency-management' version '1.1.7'
 }
@@ -16,6 +18,19 @@ java {
 
 jacoco {
 	toolVersion = '0.8.16'
+}
+
+checkstyle {
+	toolVersion = '14.5.0'
+	maxWarnings = 0
+}
+
+spotbugs {
+	ignoreFailures = false
+	showStackTraces = true
+	effort = com.github.spotbugs.snom.Effort.valueOf('MAX')
+	reportLevel = com.github.spotbugs.snom.Confidence.valueOf('MEDIUM')
+	excludeFilter = layout.projectDirectory.file('config/spotbugs/exclude.xml').asFile
 }
 
 repositories {
@@ -56,6 +71,21 @@ tasks.named('jacocoTestCoverageVerification') {
 				value = 'COVEREDRATIO'
 				minimum = 0.90
 			}
+		}
+	}
+}
+
+tasks.withType(Checkstyle).configureEach {
+	reports {
+		xml.required = true
+		html.required = true
+	}
+}
+
+tasks.withType(com.github.spotbugs.snom.SpotBugsTask).configureEach {
+	reports {
+		html {
+			required = true
 		}
 	}
 }

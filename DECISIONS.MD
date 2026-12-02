@@ -46,7 +46,9 @@
 
 19. **90% coverage target:** JaCoCo 0.8.16 (Java 25) enforces 90% line and 90% branch coverage on `./gradlew check`. Domain types are records, so there is no Lombok generated code to exclude. The application main class is excluded from the gate.
 
-20. **Rule changes during the year:** This submission implements the Java provider only. Each rule is a `@JavaEditRule` component, active when `rules.source` is `java` (the default). `RuleProviderConfiguration` is the factory: a YAML/SpEL provider is a second bean conditioned on `rules.source=yaml`, and the Java rules stay out of that context because they carry the same condition. Complex rule changes still go through code review.
+20. **Static analysis on check:** Checkstyle 14.5.0 and SpotBugs (Gradle plugin 6.5.15, which pulls a Java 25-capable SpotBugs) fail `./gradlew check` on violations. Checkstyle uses `config/checkstyle/checkstyle.xml`, which matches the existing layout: tabs, braces at the end of the line, and `catch` / `else` / `finally` on the following line. SpotBugs runs at maximum effort and medium confidence on main and test classes.
+
+21. **Rule changes during the year:** This submission implements the Java provider only. Each rule is a `@JavaEditRule` component, active when `rules.source` is `java` (the default). `RuleProviderConfiguration` is the factory: a YAML/SpEL provider is a second bean conditioned on `rules.source=yaml`, and the Java rules stay out of that context because they carry the same condition. Complex rule changes still go through code review.
 
 ## Decisions
 
@@ -105,5 +107,5 @@
 
 ## Time spent
 
-Fill in before submission: 60 minutes
+Fill in before submission: 65 minutes
 

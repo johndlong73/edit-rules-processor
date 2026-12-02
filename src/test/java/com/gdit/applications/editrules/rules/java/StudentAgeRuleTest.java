@@ -53,8 +53,15 @@ class StudentAgeRuleTest {
 	void rejectsAMissingDateOfBirth() {
 		assertViolation(rule.evaluate(null), StudentAgeRule.DATE_REQUIRED);
 		assertViolation(rule.evaluate(born(null)), StudentAgeRule.DATE_REQUIRED);
-		assertViolation(rule.evaluate(new ApplicationData(new StudentInfo("Jane", "Smith", "123456789", "  "), null, null, null, null, null, null)),
-				StudentAgeRule.DATE_REQUIRED);
+		ApplicationData blankDate = new ApplicationData(
+				new StudentInfo("Jane", "Smith", "123456789", "  "),
+				null,
+				null,
+				null,
+				null,
+				null,
+				null);
+		assertViolation(rule.evaluate(blankDate), StudentAgeRule.DATE_REQUIRED);
 	}
 
 	@Test

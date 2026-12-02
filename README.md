@@ -18,7 +18,7 @@ A body that parses returns `200` with `{ "valid", "violations" }`. `400` is only
 ./gradlew check
 ```
 
-`check` runs the tests and the JaCoCo gate: 90% line coverage and 90% branch coverage.
+`check` runs Checkstyle, SpotBugs, the tests, and the JaCoCo gate: 90% line coverage and 90% branch coverage.
 
 ## Run
 
