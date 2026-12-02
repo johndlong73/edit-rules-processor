@@ -22,6 +22,8 @@ build/
 .springBeans
 .sts4-cache
 bin/
+!/bin/
+!/bin/*.sh
 !**/src/main/**/bin/
 !**/src/test/**/bin/
 
