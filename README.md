@@ -9,7 +9,8 @@ A body that parses returns `200` with `{ "valid", "violations" }`. `400` is only
 ## Requirements
 
 - Java 25. The Gradle toolchain selects it.
-- No database and no Docker.
+- No database.
+- A local Docker daemon is required only for `./gradlew bootBuildImage`.
 
 ## Test
 
@@ -33,6 +34,14 @@ A body that parses returns `200` with `{ "valid", "violations" }`. `400` is only
 ```
 
 The service listens on port 8080.
+
+Build an image and load it into the local Docker repo:
+
+```bash
+./gradlew bootBuildImage
+```
+
+The image is `edit-rules-processor:0.0.1-SNAPSHOT`. Paketo buildpacks supply Java 25, and the process runs as a non-root user. This task is not part of `check` or `build`. The first run downloads the builder and run images. ECS can use `GET /actuator/health`.
 
 Valid application:
 
@@ -75,6 +84,12 @@ curl -s -X POST http://localhost:8080/api/v1/applications/validate \
 ```
 
 Age uses the UTC date of the request, so a date of birth in 2015 stops failing E001 once the student turns 14.
+
+Shell scripts in `bin` send these requests to `http://localhost:8080`, so the service has to be running first.
+
+- `bin/validate-valid.sh` posts the Jane Smith application. Every rule passes.
+- `bin/validate-invalid.sh` posts the John Doe application from the assignment. It reports E001 through E007.
+- `bin/validate-bad-json.sh` posts a body that is not JSON and gets a 400.
 
 ## Operations
 
